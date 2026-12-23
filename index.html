@@ -2807,6 +2807,45 @@
         `;
       },
 
+async handleBootstrapAdmin(e) {
+e.preventDefault();
+const user = Auth.getCurrentUser();
+const pass = document.getElementById('adm-boot-pass').value;
+const pin = document.getElementById('adm-boot-pin').value.trim();
+if (!(await CryptoEngine.verifyPassword(pass, user.passwordHash))) {
+return UI.toast('Incorrect account password.', 'error');
+}
+if (!/^\d{6}$/.test(pin)) return UI.toast('MFA PIN must be exactly 6 digits.', 'warning');
+user.role = 'SUPER_ADMIN';
+user.mfaEnabled = true;
+user.mfaPinHash = await CryptoEngine.sha256(pin);
+await Store.save();
+Auth.adminMfaUnlockedUntil = Date.now() + 15 * 60 * 1000;
+await Store.appendAudit({
+actorUserId: user.id,
+actorRole: 'SUPER_ADMIN',
+action: 'SUPER_ADMIN_INITIALIZED',
+targetTable: 'users',
+targetId: user.publicProfileId,
+reason: 'First-time zero-default admin bootstrap with MFA'
+});
+this.syncShellChrome();
+this.renderCurrentView();
+UI.toast('Super Admin initialized & unlocked!', 'success');
+},
+
+async handleUnlockAdmin(e) {  
+    e.preventDefault();  
+    const user = Auth.getCurrentUser();  
+    const pin = document.getElementById('adm-unlock-pin').value.trim();  
+    if ((await CryptoEngine.sha256(pin)) !== user.mfaPinHash) {  
+      return UI.toast('Invalid MFA PIN.', 'error');  
+    }  
+    Auth.adminMfaUnlockedUntil = Date.now() + 15 * 60 * 1000;  
+    this.renderCurrentView();  
+    UI.toast('Admin portal unlocked for 15 minutes.', 'success');  
+  },
+      
 
       async openRedactionModal(complaintId) {
         const c = Store.data.complaints.find(x => x.id === complaintId);
