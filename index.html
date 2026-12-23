@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="en" class="scroll-smooth">
 <head>
+  <link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#d4af37">
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>MAHABHARAT — One World. One Voice. Justice for Everyone.</title>
@@ -3281,6 +3283,13 @@
     window.onload = function () {
       App.boot();
     };
+  </script>
+  <script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js");
+  });
+}
   </script>
 </body>
 </html>
