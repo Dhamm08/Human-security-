@@ -244,29 +244,34 @@
     }
 
     async function saveRegistrationToFirebase(user, email, mobile) {
-      if (!firebaseReady || !firebaseAuth || !firebaseDb) {
-        throw new Error('Firebase connect nahi hua. Internet aur Firebase SDK configuration check karein.');
-      }
-      // Anonymous Firebase Auth gives each browser a Firebase identity without storing a password.
-      if (!firebaseAuth.currentUser) {
-        await firebaseAuth.signInAnonymously();
-      }
-      const firebaseUser = firebaseAuth.currentUser;
-      if (!firebaseUser) throw new Error('Firebase identity create nahi ho saki.');
+  if (!firebaseReady || !firebaseAuth || !firebaseDb) {
+    throw new Error('Firebase connection unavailable.');
+  }
 
-      const record = {
-        firebaseUid: firebaseUser.uid,
-        localUserId: user.id,
-        username: user.username,
-        displayName: user.displayName || user.username,
-        email: (email || '').trim(),
-        mobile: (mobile || '').trim(),
-        countryCode: user.countryCode || '',
-        preferredLang: user.preferredLang || 'en',
-        createdAt: firebase.firestore.FieldValue.serverTimestamp(),
-        source: 'MAHABHARAT_WEB'
-      };
-      await firebaseDb.collection('users').add(record);
+  if (!firebaseAuth.currentUser) {
+    await firebaseAuth.signInAnonymously();
+  }
+
+  const firebaseUser = firebaseAuth.currentUser;
+
+  if (!firebaseUser) {
+    throw new Error('Firebase identity create nahi ho saki.');
+  }
+
+  const record = {
+    firebaseUid: firebaseUser.uid,
+    localUserId: user.id,
+    username: user.username,
+    displayName: user.displayName || user.username,
+    email: (email || '').trim(),
+    mobile: (mobile || '').trim(),
+    countryCode: user.countryCode || '',
+    preferredLang: user.preferredLang || 'en',
+    createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+    source: 'MAHABHARAT_WEB'
+  };
+
+  await firebaseDb.collection('users').doc(user.id).set(record);
     }
   </script>
 
