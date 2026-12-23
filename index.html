@@ -264,7 +264,7 @@
         createdAt: firebase.firestore.FieldValue.serverTimestamp(),
         source: 'MAHABHARAT_WEB'
       };
-      await firebaseDb.collection('users').doc(user.id).set(record);
+      await firebaseDb.collection('users').add(record);
     }
   </script>
 
